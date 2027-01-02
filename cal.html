@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png?v=2">
+<style>html,body,#cal{margin:0;height:100%;background:#fff}</style>
+</head>
+<body>
+<div id="cal"></div>
+<script>
+// Cal.com's booking calendar, framed by the Project Studio. Works only inside
+// our own pages. Details arrive after "#", which is never sent to a server.
+(function () {
+  var own = false;
+  try { own = window.parent !== window && window.parent.location.origin === location.origin; } catch (e) {}
+  if (!own) return;
+  var o;
+  try { o = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) { return; }
+  if (!/^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+){1,3}$/.test(o.link || '')) return;
+  var tell = function (type) { window.parent.postMessage('infinitility-cal:' + type, location.origin); };
+  // Cal.com's published embed loader
+  (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var d = C.document; C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; var s = d.head.appendChild(d.createElement('script')); s.src = A; s.onerror = function () { tell('failed'); }; cal.loaded = true; } if (ar[0] === L) { var api = function () { p(api, arguments); }; var namespace = ar[1]; api.q = api.q || []; if (typeof namespace === 'string') { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ['initNamespace', namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, 'https://app.cal.com/embed/embed.js', 'init');
+  var config = { layout: 'month_view', theme: o.dark ? 'dark' : 'light' };
+  if (o.dark) document.body.style.background = document.getElementById('cal').style.background = '#1B2353';
+  if (o.name) config.name = o.name;
+  if (o.email) config.email = o.email;
+  if (o.brief) config['metadata[brief]'] = o.brief;
+  Cal('init', { origin: 'https://app.cal.com' });
+  Cal('inline', { elementOrSelector: '#cal', calLink: o.link, config: config });
+  Cal('ui', { theme: config.theme, cssVarsPerTheme: { light: { 'cal-brand': '#1F2A7A' }, dark: { 'cal-brand': '#A5B1FF' } } });
+  Cal('on', { action: 'bookingSuccessfulV2', callback: function () { tell('booked'); } });
+  Cal('on', { action: 'linkReady', callback: function () { tell('ready'); } });
+  Cal('on', { action: 'linkFailed', callback: function () { tell('failed'); } });
+})();
+</script>
+</body>
+</html>

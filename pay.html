@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png?v=2">
+<title>Infinitility</title>
+<style>
+body{margin:0;background:#fff;font-family:system-ui,sans-serif;color:#0B0F2B}
+header{background:#0B0F2B;padding:16px 20px}
+a{color:#FFB547;text-decoration:none;font-weight:600}
+#msg{padding:32px 20px;text-align:center}
+#pay{max-width:1040px;margin:0 auto;padding:24px 0}
+</style>
+</head>
+<body>
+<header><a id="back" href="./">Infinitility</a></header>
+<div id="msg" role="status">…</div>
+<div id="pay"></div>
+<script>
+// Stripe's payment form for a Studio deposit, as a page of its own (Stripe
+// advises against placing it in a frame). It only opens what the Studio left
+// in this tab's storage, so a link can't point it at someone else's payment.
+(function () {
+  var o = null;
+  try { o = JSON.parse(sessionStorage.getItem('studio.pay')); sessionStorage.removeItem('studio.pay'); } catch (e) {}
+  var msg = document.getElementById('msg'), back = document.getElementById('back');
+  if (!o || !/^pk_(live|test)_/.test(o.key || '') || !o.secret || o.back.charAt(0) !== '/' || o.back.charAt(1) === '/') { location.replace('./'); return; }
+  document.documentElement.lang = o.lang; document.documentElement.dir = o.lang === 'ar' ? 'rtl' : 'ltr';
+  back.href = o.back; back.textContent = o.backLabel; msg.textContent = o.loading;
+  var fail = function () { msg.textContent = o.failed; };
+  var s = document.createElement('script');
+  s.src = 'https://js.stripe.com/endive/stripe.js';
+  s.onerror = fail;
+  s.onload = function () {
+    try {
+      window.Stripe(o.key).createEmbeddedCheckoutPage({ fetchClientSecret: function () { return Promise.resolve(o.secret); } })
+        .then(function (c) { msg.remove(); c.mount('#pay'); }, fail);
+    } catch (e) { fail(); }
+  };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

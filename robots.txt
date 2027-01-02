@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /portal
+Disallow: /brief
+Disallow: /unsubscribe
+
+Sitemap: https://www.infinitility.com/sitemap.xml
